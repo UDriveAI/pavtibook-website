@@ -23,6 +23,7 @@ export default function DonationClientFlow({
   const [amount, setAmount] = useState<string>("");
   const [donorName, setDonorName] = useState<string>("");
   const [donorMobile, setDonorMobile] = useState<string>("");
+  const [donationPurpose, setDonationPurpose] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paymentState, setPaymentState] = useState<"idle" | "uncertain" | "failed">("idle");
   const [receiptIdStr, setReceiptIdStr] = useState<string>("");
@@ -62,6 +63,16 @@ export default function DonationClientFlow({
       return;
     }
 
+    const trimmedPurpose = donationPurpose.trim();
+    if (!trimmedPurpose) {
+      setError("Please enter Donation Purpose.");
+      return;
+    }
+    if (trimmedPurpose.length > 100) {
+      setError("Donation Purpose must be 100 characters or less.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -73,6 +84,7 @@ export default function DonationClientFlow({
           amount: numAmount,
           donorName,
           donorMobile,
+          donationPurpose: trimmedPurpose,
         }),
       });
 
@@ -426,6 +438,17 @@ export default function DonationClientFlow({
                 placeholder="Mobile Number *"
                 required
                 pattern="[0-9]{10}"
+                className="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B1E2D]/10 focus:border-[#F47C20] transition-colors placeholder:font-normal"
+              />
+            </div>
+            <div>
+              <input
+                type="text"
+                value={donationPurpose}
+                onChange={(e) => setDonationPurpose(e.target.value.slice(0, 100))}
+                maxLength={100}
+                required
+                placeholder="Donation Purpose *"
                 className="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B1E2D]/10 focus:border-[#F47C20] transition-colors placeholder:font-normal"
               />
             </div>

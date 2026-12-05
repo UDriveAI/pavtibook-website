@@ -8,7 +8,18 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { orgId, amount, donorName, donorMobile } = body;
+    const { orgId, amount, donorName, donorMobile, donationPurpose } = body;
+
+    if (typeof donationPurpose !== "string") {
+      return NextResponse.json({ error: "Please enter Donation Purpose." }, { status: 400 });
+    }
+    const sanitizedDonationPurpose = donationPurpose.trim();
+    if (!sanitizedDonationPurpose) {
+      return NextResponse.json({ error: "Please enter Donation Purpose." }, { status: 400 });
+    }
+    if (sanitizedDonationPurpose.length > 100) {
+      return NextResponse.json({ error: "Donation Purpose must be 100 characters or less." }, { status: 400 });
+    }
 
     if (!orgId || !amount || isNaN(amount) || amount <= 0) {
       return NextResponse.json({ error: "Invalid parameters" }, { status: 400 });
@@ -80,7 +91,8 @@ export async function POST(request: Request) {
         receiptNumber: receiptNumber,
         receipt_number: receiptNumber,
         amount: Number(amount),
-        purpose: "Smart Donation (Direct UPI)",
+        purpose: sanitizedDonationPurpose,
+        donationPurpose: sanitizedDonationPurpose,
         paymentMode: "UPI",
         payment_mode: "UPI",
         paymentMethod: "UPI",

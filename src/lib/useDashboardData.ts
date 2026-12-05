@@ -38,6 +38,7 @@ export interface ReceiptItem {
   receiptNumber: string;
   amount: number;
   purpose: string;
+  donationPurpose?: string;
   paymentMode: string;
   paymentStatus: string;
   createdAt: string;
@@ -259,12 +260,20 @@ export function useDashboardData() {
             createdAtStr = data.created_at;
           }
 
+          const rawDonationPurpose =
+            data.donationPurpose ?? data.donation_purpose;
+          const parsedDonationPurpose =
+            typeof rawDonationPurpose === "string" && rawDonationPurpose.trim()
+              ? rawDonationPurpose.trim()
+              : undefined;
+
           const receipt: ReceiptItem = {
             id: docSnap.id,
             organizationId: data.organizationId || data.organization_id || activeOrgId,
             receiptNumber: data.receiptNumber || data.receipt_number || "",
             amount: typeof data.amount === "number" ? data.amount : Number(data.amount || 0),
             purpose: data.purpose || "",
+            donationPurpose: parsedDonationPurpose,
             paymentMode: normalizePaymentMode(data.paymentMode || data.payment_mode || data.paymentMethod),
             paymentStatus: normalizePaymentStatus(data.paymentStatus || data.payment_status || data.status),
             createdAt: createdAtStr,

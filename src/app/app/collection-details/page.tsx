@@ -266,6 +266,11 @@ export default function CollectionDetailsPage() {
                       <p className="text-xs text-gray-600 truncate">
                         {t("donor")}: {r.donorName || "Anonymous"}
                       </p>
+                      {(r.donationPurpose || r.purpose) && (
+                        <p className="text-xs text-gray-700 truncate">
+                          Purpose: {r.donationPurpose || r.purpose}
+                        </p>
+                      )}
                       {type === "pending" ? (
                         <>
                           <p className="text-[11px] text-gray-500">
