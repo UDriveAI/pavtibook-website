@@ -1,6 +1,49 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/firebase";
 
+const ALLOWED_RECEIPT_LANGUAGES = new Set(["en", "mr", "hi"]);
+
+function normalizeAllowedReceiptLanguage(raw: unknown): "en" | "mr" | "hi" | null {
+  if (typeof raw !== "string") return null;
+  const cleaned = raw.toLowerCase().trim();
+  if (ALLOWED_RECEIPT_LANGUAGES.has(cleaned)) {
+    return cleaned as "en" | "mr" | "hi";
+  }
+  return null;
+}
+
+async function resolveOrgReceiptLanguage(orgId: string): Promise<"en" | "mr" | "hi"> {
+  if (!db) return "mr";
+  try {
+    let tplSnap = await db
+      .collection("templates")
+      .where("organizationId", "==", orgId)
+      .limit(10)
+      .get();
+
+    if (tplSnap.empty) {
+      tplSnap = await db
+        .collection("templates")
+        .where("organization_id", "==", orgId)
+        .limit(10)
+        .get();
+    }
+
+    if (tplSnap.empty) return "mr";
+
+    const docs = tplSnap.docs.map((d) => d.data() || {});
+    const defaultTpl =
+      docs.find((t) => t.is_default === true || t.isDefault === true) || docs[0];
+    const rawLang =
+      defaultTpl?.language_code ||
+      defaultTpl?.languageCode ||
+      defaultTpl?.language;
+    return normalizeAllowedReceiptLanguage(rawLang) || "mr";
+  } catch {
+    return "mr";
+  }
+}
+
 export async function POST(request: Request) {
   try {
     if (!db) {
@@ -31,6 +74,7 @@ export async function POST(request: Request) {
 
     const orgRef = db.collection("organizations").doc(orgId);
     const subRef = db.collection("subscriptions").doc(orgId);
+    const receiptLanguageCode = await resolveOrgReceiptLanguage(orgId);
 
     const result = await db.runTransaction(async (transaction) => {
       const orgSnap = await transaction.get(orgRef);
@@ -84,6 +128,8 @@ export async function POST(request: Request) {
         organizationId: orgId,
         organization_id: orgId,
         templateId: orgData.templateId || orgData.template_id || "default",
+        languageCode: receiptLanguageCode,
+        language_code: receiptLanguageCode,
         donorId: donorDocRef.id,
         donor_id: donorDocRef.id,
         collectorId: "smart_donation_qr",
