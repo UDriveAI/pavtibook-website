@@ -78,7 +78,7 @@ export interface TraditionalReceiptProps {
 export const TraditionalReceipt: React.FC<TraditionalReceiptProps> = ({
   receipt,
   organization,
-  languageCode = "mr",
+  languageCode,
   receiptPublicUrl,
   scale: propScale,
 }) => {
@@ -117,8 +117,8 @@ export const TraditionalReceipt: React.FC<TraditionalReceiptProps> = ({
 
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>("");
 
-  // Language precedence: explicit prop -> org language -> receipt language -> fallback 'mr'
-  const rawLang = (languageCode || organization?.languageCode || receipt?.languageCode || "mr").toLowerCase().trim();
+  // Language precedence: explicit prop -> receipt snapshot -> Marathi fallback for legacy receipts
+  const rawLang = (languageCode || receipt?.languageCode || "mr").toLowerCase().trim();
   const effectiveLang: "en" | "hi" | "mr" = rawLang === "en" || rawLang === "english"
     ? "en"
     : rawLang === "hi" || rawLang === "hindi"
